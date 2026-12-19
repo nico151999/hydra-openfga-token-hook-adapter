@@ -1,0 +1,32 @@
+[package]
+name = "hydra-openfga-token-hook-adapter"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Generic Ory Hydra oauth2.token_hook adapter backed by OpenFGA authorization checks"
+repository = "https://github.com/nico151999/hydra-openfga-token-hook-adapter"
+publish = false
+
+[dependencies]
+axum = "0.8"
+clap = { version = "4", features = ["derive", "env"] }
+minijinja = { version = "2", features = ["serde"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+subtle = "2"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "z"
+panic = "abort"
+strip = true

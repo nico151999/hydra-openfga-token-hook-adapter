@@ -1,0 +1,41 @@
+server:
+  bind: "0.0.0.0:8080"
+  path: "/token-hook"
+  request_timeout: 5s
+  body_limit_bytes: 1048576
+  # Optional shared secret between Hydra and this service.
+  # auth:
+  #   header: "Authorization"
+  #   scheme: "Bearer"
+  #   token_file: /var/run/hydra-token-hook-auth/token
+
+openfga:
+  api_url: "http://openfga.openfga-system.svc.cluster.local:8080"
+  store_id_file: /var/run/openfga-ids/store_id
+  # Optional. When omitted or empty, OpenFGA uses the latest authorization model.
+  authorization_model_id_file: /var/run/openfga-ids/model_id
+  timeout: 2s
+  # Optional bearer token for OpenFGA.
+  # api_token_file: /var/run/openfga/api-token
+
+rules:
+  - name: platform-admin-groups
+    match:
+      client_ids: ["sparkyfitness"]
+      grant_types: ["authorization_code", "refresh_token"]
+      require_subject: true
+
+    queries:
+      platform_admin:
+        type: check
+        user: "user:{{ subject }}"
+        relation: "admin"
+        object: "platform:home"
+
+    claims:
+      id_token:
+        groups:
+          kind: if
+          query: platform_admin
+          then: ["platform-admins"]
+          else: []

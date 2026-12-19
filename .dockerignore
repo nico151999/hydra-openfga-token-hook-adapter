@@ -1,0 +1,6 @@
+.git
+.github
+target
+*.local.yaml
+README.md
+PLAN.md
